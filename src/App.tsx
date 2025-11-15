@@ -1,8 +1,11 @@
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const App = () => {
+	const timelineRef = useRef<GSAPTimeline>(null);
+	const [isOpen, setIsOpen] = useState(false);
+
 	useGSAP(() => {
 		const tl = gsap.timeline();
 		tl.fromTo(
@@ -28,7 +31,7 @@ export const App = () => {
 			{
 				xPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -43,7 +46,7 @@ export const App = () => {
 			{
 				xPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -58,7 +61,7 @@ export const App = () => {
 			{
 				yPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -73,7 +76,7 @@ export const App = () => {
 			{
 				yPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -88,7 +91,7 @@ export const App = () => {
 			{
 				xPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -103,7 +106,7 @@ export const App = () => {
 			{
 				xPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -118,7 +121,7 @@ export const App = () => {
 			{
 				yPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -133,7 +136,7 @@ export const App = () => {
 			{
 				yPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -148,7 +151,7 @@ export const App = () => {
 			{
 				yPercent: 0,
 				opacity: 1,
-				duration: 1,
+				duration: 0.75,
 				ease: "power1.out",
 			},
 			"-=0.5",
@@ -169,7 +172,7 @@ export const App = () => {
 				},
 				{
 					x: 0, // Move left cursor to the left
-					duration: 0.8,
+					duration: 0.75,
 					ease: "power2.out",
 				},
 				0,
@@ -181,7 +184,7 @@ export const App = () => {
 				},
 				{
 					x: 0, // Move right cursor to the right
-					duration: 0.8,
+					duration: 0.75,
 					ease: "power2.out",
 				},
 				0,
@@ -192,7 +195,7 @@ export const App = () => {
 				{
 					opacity: 1,
 					scaleX: 1,
-					duration: 0.8,
+					duration: 0.75,
 					ease: "power2.out",
 				},
 				0,
@@ -210,6 +213,34 @@ export const App = () => {
 				hasPlayed = false;
 			}
 		});
+	};
+
+	const handleToggle = () => {
+		// Create timeline on first click
+		if (!timelineRef.current) {
+			timelineRef.current = gsap
+				.timeline({ paused: true })
+				.to("#magic-toggle-span", {
+					flex: 1,
+				})
+				.to(
+					"#magic-toggle",
+					{
+						duration: 0.5,
+						ease: "power1.inOut",
+					},
+					0,
+				);
+		}
+
+		// Toggle animation direction
+		if (isOpen) {
+			timelineRef.current.reverse();
+		} else {
+			timelineRef.current.play();
+		}
+
+		setIsOpen(!isOpen);
 	};
 
 	useEffect(() => {
@@ -278,10 +309,13 @@ export const App = () => {
 						className="size-full absolute"
 					/>
 
-					<div className="relative rounded-full border-[#5B4B89]/45 border bg-black/15 w-33 h-18 shadow-[inset_0_0_23.61px_0_rgba(0,0,0,0.3)] text-white p-2 flex">
+					<div className="relative rounded-full flex items-center border-[#5B4B89]/45 border bg-black/15 w-33 h-18 shadow-[inset_0_0_23.61px_0_rgba(0,0,0,0.3)] text-white p-2">
+						<div id="magic-toggle-span" />
 						<button
 							type="button"
-							className="grid place-content-center size-14 bg-radial-[at_-100%_75%] from-[#FFDAA3] via-[#E27F5A] to-[#691616] to-100% rounded-full overflow-hidden relative border border-white/23"
+							className="grid place-content-center cursor-pointer size-14 bg-radial-[at_-100%_75%] from-[#FFDAA3] via-[#E27F5A] to-[#691616] to-100% rounded-full overflow-hidden relative border border-white/23"
+							onClick={handleToggle}
+							id="magic-toggle"
 						>
 							<img
 								src="/images/noise.png"
@@ -307,7 +341,11 @@ export const App = () => {
 							25M
 						</p>
 
-						<div className="flex items-center" id="cursor-container">
+						<button
+							type="button"
+							className="flex items-center cursor-pointer"
+							id="cursor-container"
+						>
 							<img src="/images/cursor.svg" id="cursor-1" alt="" />
 							<p
 								className="bg-linear-to-r from-[#B294FF]/20 to-[#4F2BAC]/20 px-4 -mx-1 self-stretch grid text-[#B2A1FD] place-content-center"
@@ -316,7 +354,7 @@ export const App = () => {
 								created prompts
 							</p>
 							<img src="/images/cursor.svg" id="cursor-2" alt="" />
-						</div>
+						</button>
 					</div>
 				</figure>
 				<figure
